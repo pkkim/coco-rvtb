@@ -82,3 +82,14 @@ class BaseTest(uvm_test):
         self.mem_model=ConfigDB().get(None, "", "memory_model")
         self.mem_model.preload_memory(elf_path)
 
+    def check_phase(self):
+        # Surface any RVFI/Hammer mismatch as a cocotb-level test failure.
+        # Without this, the scoreboard's RuntimeError is swallowed in
+        # collect_rvfi_and_spike's bare except, and the top-level test reports PASS.
+        sb = self.env.scoreboard
+        if getattr(sb, "mismatch_detected", False):
+            raise AssertionError(
+                "RVFI/Hammer mismatch detected at step " + str(sb.mismatch_step)
+                + " (see scoreboard log for the detailed comparison)"
+            )
+

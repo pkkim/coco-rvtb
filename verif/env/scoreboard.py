@@ -40,6 +40,10 @@ class scoreboard(uvm_scoreboard):
         self.memory_watch_addresses = [
             0x80002000  # Your target memory location
         ]
+
+        # Latched on first RVFI/Hammer mismatch so check_phase can fail the test
+        self.mismatch_detected = False
+        self.mismatch_step = None
         
     
     def log_message(self, level, message):
@@ -260,8 +264,10 @@ class scoreboard(uvm_scoreboard):
             keep_running =ConfigDB().get(None,"","keep_running")
             keep_running = False
             ConfigDB().set(None,"*","keep_running",keep_running)
-            
-            
+
+            self.mismatch_detected = True
+            self.mismatch_step = self.current_step
+
             raise RuntimeError("RVFI/Hammer mismatch detected! Stopping verification.")
         
         
